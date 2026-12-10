@@ -57,4 +57,36 @@ class ControllerExtensionShipinkApi extends Controller
         $this->response->addHeader('Content-Type: application/json');
         $this->response->setOutput(json_encode($json));
     }
+
+    // One order for a refund coupon: its buyer, its lines and its totals.
+    public function order()
+    {
+        $order_id = isset($this->request->get['order_id']) ? $this->request->get['order_id'] : '';
+        $token    = isset($this->request->get['token']) ? $this->request->get['token'] : '';
+        $this->load->model('extension/shipink_order');
+        $this->answer($this->model_extension_shipink_order->getCouponOrder($order_id, $token));
+    }
+
+    // Adds a coupon, or answers the one the store already has under the code.
+    public function coupon()
+    {
+        $data = json_decode(file_get_contents('php://input'), true);
+        if (!is_array($data)) {
+            $data = array();
+        }
+        $token = isset($data['token']) ? $data['token'] : '';
+        $this->load->model('extension/shipink_order');
+        $this->answer($this->model_extension_shipink_order->saveCoupon($data, $token));
+    }
+
+    // A failure is {"error": {"Code", "Description"}} under its HTTP status.
+    private function answer($json)
+    {
+        $statuses = array('400' => 'Bad Request', '401' => 'Unauthorized', '404' => 'Not Found', '409' => 'Conflict');
+        if (isset($json['error']['Code']) && isset($statuses[$json['error']['Code']])) {
+            $this->response->addHeader($this->request->server['SERVER_PROTOCOL'] . ' ' . $json['error']['Code'] . ' ' . $statuses[$json['error']['Code']]);
+        }
+        $this->response->addHeader('Content-Type: application/json');
+        $this->response->setOutput(json_encode($json));
+    }
 }
