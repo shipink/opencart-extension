@@ -52,7 +52,9 @@ class ModelExtensionShipinkOrder extends Model
                 $order_id = $order_query->rows[$key]['order_id'];
 
                 try {
-                    $products = $this->db->query("SELECT op.*, p.sku, p.weight FROM `" . DB_PREFIX . "order_product` as op JOIN " . DB_PREFIX . "product as p USING (product_id) WHERE op.order_id = '$order_id'");
+                    // weight_kg: the product's weight converted from its own weight class to kg
+                    // (NULL when the store has no kg class); Shipink keeps weights in kg.
+                    $products = $this->db->query("SELECT op.*, p.sku, p.weight, p.weight * (SELECT kwc.value FROM " . DB_PREFIX . "weight_class kwc JOIN " . DB_PREFIX . "weight_class_description kwcd ON (kwcd.weight_class_id = kwc.weight_class_id) WHERE LOWER(kwcd.unit) = 'kg' LIMIT 1) / NULLIF(wc.value, 0) AS weight_kg FROM `" . DB_PREFIX . "order_product` as op JOIN " . DB_PREFIX . "product as p USING (product_id) LEFT JOIN " . DB_PREFIX . "weight_class wc ON (wc.weight_class_id = p.weight_class_id) WHERE op.order_id = '$order_id'");
 
                         $order_query->rows[$key]['line_item'] = $products->rows;
 

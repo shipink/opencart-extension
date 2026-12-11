@@ -201,7 +201,9 @@ class Api extends \Opencart\System\Engine\Model {
 				}
 			}
 
-			$lines = $this->db->query("SELECT `op`.*, " . $sku . " AS `sku`, `p`.`weight` FROM `" . DB_PREFIX . "order_product` `op` LEFT JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `op`.`product_id`) WHERE `op`.`order_id` = '" . (int)$order['order_id'] . "' ORDER BY `op`.`order_product_id`")->rows;
+			// weight_kg: the product's weight converted from its own weight class to kg
+			// (NULL when the store has no kg class); Shipink keeps weights in kg.
+			$lines = $this->db->query("SELECT `op`.*, " . $sku . " AS `sku`, `p`.`weight`, `p`.`weight` * (SELECT `kwc`.`value` FROM `" . DB_PREFIX . "weight_class` `kwc` JOIN `" . DB_PREFIX . "weight_class_description` `kwcd` ON (`kwcd`.`weight_class_id` = `kwc`.`weight_class_id`) WHERE LOWER(`kwcd`.`unit`) = 'kg' LIMIT 1) / NULLIF(`wc`.`value`, 0) AS `weight_kg` FROM `" . DB_PREFIX . "order_product` `op` LEFT JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `op`.`product_id`) LEFT JOIN `" . DB_PREFIX . "weight_class` `wc` ON (`wc`.`weight_class_id` = `p`.`weight_class_id`) WHERE `op`.`order_id` = '" . (int)$order['order_id'] . "' ORDER BY `op`.`order_product_id`")->rows;
 
 			foreach ($lines as &$line) {
 				$options = $this->db->query("SELECT * FROM `" . DB_PREFIX . "order_option` WHERE `order_id` = '" . (int)$order['order_id'] . "' AND `order_product_id` = '" . (int)$line['order_product_id'] . "' ORDER BY `order_option_id`")->rows;

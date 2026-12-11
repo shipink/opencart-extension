@@ -1,7 +1,7 @@
 {
     "name": "Shipink",
     "code": "shipink_api",
-    "version": "1.1",
+    "version": "1.2",
     "author": "shipink",
     "link": "https://www.shipink.io/",
     "description": "Lets Shipink read orders, write back shipment status and settle a return with a coupon. Install the file as shipink_api.ocmod.zip."
